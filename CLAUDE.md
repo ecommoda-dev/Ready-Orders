@@ -2,14 +2,14 @@
 
 # طابور الأوردرات الجاهزة — Ready Orders (`Ready-Orders`)
 
-![version](https://img.shields.io/badge/worker-v1.4.0-blue)
+![version](https://img.shields.io/badge/worker-v1.5.0-blue)
 
 **بتعمل إيه:** بترجّع الأوردرات اللي حالتها **`Ready`** — الشحنة الأصلية
 (`custom.manual_status`) أو دورة الاستبدال/الاسترجاع (`custom.status_2_r_e`).
 **وبترجّع كمان حالة أوردر معيّن بالـ ID أو بالاسم** (`lookup_orders`) — لتاب
 «جرد المكتب» في الواجهة.
 **مين بيستخدمها:** الشحن والتحصيل
-**الإصدار:** `1.4.0` (`WORKER_VERSION` في `index.js`)
+**الإصدار:** `1.5.0` (`WORKER_VERSION` في `index.js`)
 
 > 🔴 **الريبو ده Worker وبس — مفيش واجهة هنا ومفيش نسخة مستقلة** (قرار أحمد
 > 15-09-2026، بنفس سابقة `Package-Transfer-To-Office`). الواجهة الوحيدة هي
@@ -43,7 +43,7 @@ D1         : ❌ الأداة مابتلمسش السجل
 |---|---|---|
 | `get_config` | GET | `WORKER_VERSION` — الواجهة بتقارنه بـ`min` |
 | `diag` | GET | فحص ذاتي بلا كتابة — **مصفوفة `[{ ok, label, detail, hint }]`** |
-| **`get_ready_queue`** | GET | أوردرات `Ready` (الماكينتين) بحقولها الخام — **من `01/04/2026` وطالع** (من `1.4.0`) |
+| **`get_ready_queue`** | GET | أوردرات `Ready` (الماكينتين) بحقولها الخام — **من `01/04/2026` وطالع** (من `1.4.0`) · ومعاها **نوع الدورة وتاريخ آخر Return** (من `1.5.0`) |
 | **`lookup_orders`** | **POST** | حالة أوردرات معيّنة بالـ ID أو بالاسم — **من `1.2.0`** |
 
 > ⚠️ **و`get_ready_queue` بيرجّع `note` من `1.3.0`** — مصدر عمود «ملحوظات»
@@ -173,6 +173,22 @@ created_at:>='<بداية 01/04/2026 بتوقيت القاهرة>'   ← الأ�
   بالكامل — اللي بيقع هو **خانة الملحوظات** لوحدها.
 - ⛔ **ومفيش فلتر على `note` في الاستعلام** — نفس قاعدة «الفلترة في
   الواجهة» (قرار ③): أي شرط زيادة هنا معناه أوردر بيختفي في صمت.
+### 🟣 تاريخ الطلب [S2] + نوع الدورة — جديد في `1.5.0` (طلب أحمد 02-12-2026)
+
+الواجهة بقى فيها عمودَي **«نوع الأوردر»** (استبدال/استرجاع) و**«تاريخ [S2]»** بنفس شكل «المشحون»،
+ومصدرهم الحقول دي — **نسخة بالحرف من `Shipped-Orders` 1.3.0** (`order-lifecycle` v1.11.1 · §2-D).
+
+- `returnRequestedAt` (= `Return.createdAt` لأحدث دورة غير ملغية، مرتّبة بـ`createdAt` — Rule 15) · `returnName` · `returnStatus` · `returnCycles` ·
+  `returnKind` = `exchange` | `return` | `null` — **النوع النهائي** من **دفتر المبيعات `order.agreements`** (قاعدة 8) — 🔴 **مش من `exchangeLineItems` ومش من S2** ·
+  `returnFlags` (`TYPE_CONFLICT` · `EDITED_AFTER_RETURN` · `EDIT_AFTER_CLOSE` · `EDIT_BETWEEN_CYCLES` · `NO_AGREEMENT`) — **بتتعلّم ومابتتحرّكش** (قاعدة 13).
+- `null` على صف S1 — مالوش Return؛ مش خطأ.
+- 🔴 **بتتطلب `read_returns`** وغيابها بيوقّع الطابور كله (بند في `diag`). `returns(first: 10, reverse: true)` بـ`id name createdAt status` بس.
+- تمريرة الدفتر `nodes(ids:)` لأوردرات عليها Return بس: شرايح `CYCLE_TYPES_CHUNK = 8` (١٠ بتتخطّى سقف ١٠٠٠) · `agreements(first: 50)` **مع** `hasNextPage` · `ProductSale { lineItem { id } }` إلزامي · دفتر ناقص **مايتصنّفش** (`null`).
+- 🔴 فشل التمريرة دي **ما بيوقّعش الطابور** — `returnKindError` في الرد والنوع `null` (الواجهة بترجع للتسمية العامة).
+- ⚠️ **التكلفة مش مقيسة بعد الإضافة** (`QUEUE_PAGE_SIZE` لسه 40) — راجع `queryCost` (`op: 'cycleTypes'`) أول فتح قبل أي تكبير. وكمان `shopifyGQL` بقى بيسجّل `costLog` و`diag` بيعرض `actualQueryCost`.
+- 🔴 **كتلة `latestReturn` + `readCycleTypes` + استعلامات الدفتر نسخة بالحرف في `Shipped-Orders` و`In-Return-Orders`** — أي تعديل عليها يتعمل في التلاتة في نفس التمريرة (درس R1). الفحص: `bash docs/cycle-types-twin-check.sh` في ريبو `Delivery-COD-Operations-Center`.
+- 🔴 **و`ready.min` في `shared/hub-config.js` اترفع لـ`1.5.0` في نفس التسليم** — على Worker أقدم العمودين بيقولوا `—`/«استبدال/استرجاع» العامة، والحارس بيسمّي الأداة والنسخة. ⚠️ **التدهور محصور ومُعلَن** (الطابور والجرد وباقي الأعمدة شغّالين).
+
 - 🔴 **`orderId` رقمي إلزامي** (`worker-builder` Step 5) — الواجهة بتبني بيه
   رابط الأدمن، والـ`gid` مايبنيش رابط.
 - 🔴 **`currentTotalPriceSet` مش `totalPriceSet`** (`order-lifecycle` قاعدة ٣) —
@@ -386,18 +402,19 @@ node docs/queues-check.mjs      # ٢٣٣ بند للهب كله — §⑨ منه
 |---|---|
 | ecommoda-worker-builder | **v3.3.0** |
 | ecommoda-constants | **v2.6.0** |
-| ecommoda-order-lifecycle | **v1.8.0** |
+| ecommoda-order-lifecycle | **v1.11.1** (`returnKind`/`returnFlags` من الدفتر فقط — باقي الملف على v1.8.0) |
 | shopify-graphql-helper | **v1.1.0** |
 | ecommoda-html-builder | **v6.6.0** |
 
-آخر مطابقة: 17-09-2026 · الـ Worker `1.4.0`
+آخر مطابقة: 02-12-2026 · الـ Worker `1.5.0`
 ✅ **اتقفل 16-09-2026:** إنشاء الـ Worker + ربط Builds + `Build watch paths`
 + `WORKER_SECRET` + `CLIENT_ID`/`CLIENT_SECRET` + **نشر `1.1.0`**.
 🔴 معلّقة: **تسجيل مجموعة `delivery_cod_ops` في `ecommoda-constants`**
 
 ---
 
-آخر تحديث: 17-09-2026 — `1.4.0` (**أرضية تاريخ الطابور** — طلب أحمد:
+آخر تحديث: 02-12-2026 — `1.5.0` (**«تاريخ [S2]» + نوع الدورة (استبدال/استرجاع) من دفتر `order.agreements`** على `order-lifecycle` v1.11.1 · قاعدة 8 — طلب أحمد، نسخة بالحرف من `Shipped-Orders` 1.3.0. حقول جديدة: `returnRequestedAt` · `returnName` · `returnStatus` · `returnCycles` · `returnKind` · `returnFlags` + `returnKindError` و`queryCost` · وبند `read_returns` في `diag`. `ready.min` بقى `1.5.0` — **انشر الـ Worker قبل الصفحة** وأضف `read_returns` على الـ Custom App. ما اتجرّبش على شوبيفاي حقيقية، والتكلفة مش مقيسة.)
+`1.4.0` (**أرضية تاريخ الطابور** — طلب أحمد:
 الاستعلام بقى فيه `created_at:>=` جنب شرط الحالة، والطابور بيبدأ من
 أوردرات **`01/04/2026`** واللي أقدم **مابيتجابش**. اليوم بتوقيت القاهرة
 بيتحوّل للحظة UTC بـ`Intl` (`cairoDayStartUtcISO`) مش بيتبعت مجرّد ·
