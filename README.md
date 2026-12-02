@@ -2,7 +2,7 @@
 
 # طابور الأوردرات الجاهزة — Ready Orders
 
-![worker](https://img.shields.io/badge/worker-v1.4.0-blue)
+![worker](https://img.shields.io/badge/worker-v1.5.0-blue)
 
 **Worker بس — مفيش واجهة في الريبو ده.**
 
