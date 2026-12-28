@@ -404,7 +404,7 @@ node docs/queues-check.mjs      # ٢٣٣ بند للهب كله — §⑨ منه
 | ecommoda-constants | **v6.5.0** (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | **v1.11.1** (`returnKind`/`returnFlags` من الدفتر فقط — باقي الملف على v1.8.0) |
 | shopify-graphql-helper | **v3.4.0** (§1B ترقية 2026-10 فقط — باقي البنود ماتراجعتش) |
-| ecommoda-html-builder | **v6.6.0** |
+| ecommoda-html-builder | **v10.7.0** — صفحة `Ready-Orders.html` في هب `Delivery-COD-Operations-Center` (متولّدة من `docs/build-pages.py`) · مراجعة 28-12-2026 · ⏸️ **ماعدا محرّك الجدول (EcoTable) لجدول الطابور** — مانع مكتوب في المولّد: الطوابير التلاتة (الجاهز · المشحون · في طريق الرجوع) بتتنقل مع بعض في تمريرة واحدة (درس R1) |
 
 آخر مطابقة: 28-12-2026 · الـ Worker `1.7.0` (سطر worker-builder — v4.6.1) · قبلها 27-12-2026 · `1.6.0` (سطري constants + shopify-graphql-helper بس — ترقية Shopify Admin API لـ `2026-10`؛ 6 مستندات GraphQL اتفحصت على 2026-10 وفلتري الطابور اتجرّبوا قراءة حية. باقي البصمة على 02-12-2026)
 ✅ **اتقفل 16-09-2026:** إنشاء الـ Worker + ربط Builds + `Build watch paths`
