@@ -2,14 +2,14 @@
 
 # طابور الأوردرات الجاهزة — Ready Orders (`Ready-Orders`)
 
-![version](https://img.shields.io/badge/worker-v1.6.0-blue)
+![version](https://img.shields.io/badge/worker-v1.7.0-blue)
 
 **بتعمل إيه:** بترجّع الأوردرات اللي حالتها **`Ready`** — الشحنة الأصلية
 (`custom.manual_status`) أو دورة الاستبدال/الاسترجاع (`custom.status_2_r_e`).
 **وبترجّع كمان حالة أوردر معيّن بالـ ID أو بالاسم** (`lookup_orders`) — لتاب
 «جرد المكتب» في الواجهة.
 **مين بيستخدمها:** الشحن والتحصيل
-**الإصدار:** `1.6.0` (`WORKER_VERSION` في `index.js`)
+**الإصدار:** `1.7.0` (`WORKER_VERSION` في `index.js`)
 
 > 🔴 **الريبو ده Worker وبس — مفيش واجهة هنا ومفيش نسخة مستقلة** (قرار أحمد
 > 15-09-2026، بنفس سابقة `Package-Transfer-To-Office`). الواجهة الوحيدة هي
@@ -42,7 +42,7 @@ D1         : ❌ الأداة مابتلمسش السجل
 | `action` | Method | بيعمل إيه |
 |---|---|---|
 | `get_config` | GET | `WORKER_VERSION` — الواجهة بتقارنه بـ`min` |
-| `diag` | GET | فحص ذاتي بلا كتابة — **مصفوفة `[{ ok, label, detail, hint }]`** |
+| `diag` | GET | فحص ذاتي بلا كتابة — **مصفوفة `[{ ok, label, detail, hint }]`** · من `1.7.0` فيه سطرين `تطبيق شوبيفاي (Custom App)` و`شوبيفاي API version` (المطلوب · الفعلي) |
 | **`get_ready_queue`** | GET | أوردرات `Ready` (الماكينتين) بحقولها الخام — **من `01/04/2026` وطالع** (من `1.4.0`) · ومعاها **نوع الدورة وتاريخ آخر Return** (من `1.5.0`) |
 | **`lookup_orders`** | **POST** | حالة أوردرات معيّنة بالـ ID أو بالاسم — **من `1.2.0`** |
 
@@ -400,18 +400,20 @@ node docs/queues-check.mjs      # ٢٣٣ بند للهب كله — §⑨ منه
 
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
-| ecommoda-worker-builder | **v3.3.0** |
+| ecommoda-worker-builder | **v4.6.1** |
 | ecommoda-constants | **v6.5.0** (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | **v1.11.1** (`returnKind`/`returnFlags` من الدفتر فقط — باقي الملف على v1.8.0) |
 | shopify-graphql-helper | **v3.4.0** (§1B ترقية 2026-10 فقط — باقي البنود ماتراجعتش) |
 | ecommoda-html-builder | **v6.6.0** |
 
-آخر مطابقة: 27-12-2026 · الـ Worker `1.6.0` (سطري constants + shopify-graphql-helper بس — ترقية Shopify Admin API لـ `2026-10`؛ 6 مستندات GraphQL اتفحصت على 2026-10 وفلتري الطابور اتجرّبوا قراءة حية. باقي البصمة على 02-12-2026)
+آخر مطابقة: 28-12-2026 · الـ Worker `1.7.0` (سطر worker-builder — v4.6.1) · قبلها 27-12-2026 · `1.6.0` (سطري constants + shopify-graphql-helper بس — ترقية Shopify Admin API لـ `2026-10`؛ 6 مستندات GraphQL اتفحصت على 2026-10 وفلتري الطابور اتجرّبوا قراءة حية. باقي البصمة على 02-12-2026)
 ✅ **اتقفل 16-09-2026:** إنشاء الـ Worker + ربط Builds + `Build watch paths`
 + `WORKER_SECRET` + `CLIENT_ID`/`CLIENT_SECRET` + **نشر `1.1.0`**.
 🔴 معلّقة: **تسجيل مجموعة `delivery_cod_ops` في `ecommoda-constants`**
 
 ---
+
+آخر تحديث: 28-12-2026 — `1.7.0` (worker-builder v4.6.1: `getAccessToken` بـ retry/backoff — `OAUTH_MAX_ATTEMPTS = 3` · سطرين التطبيق والإصدار في `diag`. صفر تغيير في الطابور أو `lookup_orders`. الأداة مابتكتبش في D1 → مفيش `log-values.json`/`LOG_REGISTRY` (مقصود). `ready.min` ما اترفعش.)
 
 آخر تحديث: 27-12-2026 — `1.6.0` (Shopify Admin API `2026-01` → `2026-10` — رقم الإصدار بس، صفر تغيير منطق. `ready.min` ما اترفعش.)
 
