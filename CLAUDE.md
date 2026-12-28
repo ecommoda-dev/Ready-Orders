@@ -2,14 +2,14 @@
 
 # طابور الأوردرات الجاهزة — Ready Orders (`Ready-Orders`)
 
-![version](https://img.shields.io/badge/worker-v1.5.0-blue)
+![version](https://img.shields.io/badge/worker-v1.6.0-blue)
 
 **بتعمل إيه:** بترجّع الأوردرات اللي حالتها **`Ready`** — الشحنة الأصلية
 (`custom.manual_status`) أو دورة الاستبدال/الاسترجاع (`custom.status_2_r_e`).
 **وبترجّع كمان حالة أوردر معيّن بالـ ID أو بالاسم** (`lookup_orders`) — لتاب
 «جرد المكتب» في الواجهة.
 **مين بيستخدمها:** الشحن والتحصيل
-**الإصدار:** `1.5.0` (`WORKER_VERSION` في `index.js`)
+**الإصدار:** `1.6.0` (`WORKER_VERSION` في `index.js`)
 
 > 🔴 **الريبو ده Worker وبس — مفيش واجهة هنا ومفيش نسخة مستقلة** (قرار أحمد
 > 15-09-2026، بنفس سابقة `Package-Transfer-To-Office`). الواجهة الوحيدة هي
@@ -401,17 +401,19 @@ node docs/queues-check.mjs      # ٢٣٣ بند للهب كله — §⑨ منه
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
 | ecommoda-worker-builder | **v3.3.0** |
-| ecommoda-constants | **v2.6.0** |
+| ecommoda-constants | **v6.5.0** (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | **v1.11.1** (`returnKind`/`returnFlags` من الدفتر فقط — باقي الملف على v1.8.0) |
-| shopify-graphql-helper | **v1.1.0** |
+| shopify-graphql-helper | **v3.4.0** (§1B ترقية 2026-10 فقط — باقي البنود ماتراجعتش) |
 | ecommoda-html-builder | **v6.6.0** |
 
-آخر مطابقة: 02-12-2026 · الـ Worker `1.5.0`
+آخر مطابقة: 27-12-2026 · الـ Worker `1.6.0` (سطري constants + shopify-graphql-helper بس — ترقية Shopify Admin API لـ `2026-10`؛ 6 مستندات GraphQL اتفحصت على 2026-10 وفلتري الطابور اتجرّبوا قراءة حية. باقي البصمة على 02-12-2026)
 ✅ **اتقفل 16-09-2026:** إنشاء الـ Worker + ربط Builds + `Build watch paths`
 + `WORKER_SECRET` + `CLIENT_ID`/`CLIENT_SECRET` + **نشر `1.1.0`**.
 🔴 معلّقة: **تسجيل مجموعة `delivery_cod_ops` في `ecommoda-constants`**
 
 ---
+
+آخر تحديث: 27-12-2026 — `1.6.0` (Shopify Admin API `2026-01` → `2026-10` — رقم الإصدار بس، صفر تغيير منطق. `ready.min` ما اترفعش.)
 
 آخر تحديث: 02-12-2026 — `1.5.0` (**«تاريخ [S2]» + نوع الدورة (استبدال/استرجاع) من دفتر `order.agreements`** على `order-lifecycle` v1.11.1 · قاعدة 8 — طلب أحمد، نسخة بالحرف من `Shipped-Orders` 1.3.0. حقول جديدة: `returnRequestedAt` · `returnName` · `returnStatus` · `returnCycles` · `returnKind` · `returnFlags` + `returnKindError` و`queryCost` · وبند `read_returns` في `diag`. `ready.min` بقى `1.5.0` — **انشر الـ Worker قبل الصفحة** وأضف `read_returns` على الـ Custom App. ما اتجرّبش على شوبيفاي حقيقية، والتكلفة مش مقيسة.)
 `1.4.0` (**أرضية تاريخ الطابور** — طلب أحمد:
